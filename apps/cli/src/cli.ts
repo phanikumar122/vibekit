@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { visual } from './visual.js';
 import {
   review,
   components,
@@ -44,6 +43,7 @@ interface CliConfig {
 const HELP = `vibekit — quality tooling for vibe coding
 
 Usage:
+  vibekit mcp                    Start the read-only MCP server on stdio.
   vibekit review [task]          Group Git changes by relevance to a task.
   vibekit ship [task]            Draft commit, PR, changelog and release checklist.
   vibekit components [query]     Find reusable exports.
@@ -339,6 +339,10 @@ function parseArgs(argv: string[]): ParsedArgs {
     const a = argv[i];
     if (!a) continue;
     if (a.startsWith('--')) {
+      if (a === '--') {
+        command.push(...argv.slice(i + 1));
+        break;
+      }
       const key = a.slice(2);
       const next = argv[i + 1];
       if (
@@ -383,6 +387,11 @@ async function main(): Promise<number> {
 
   try {
     switch (c0) {
+      case 'mcp': {
+        const { startMcp } = await import('./mcp.js');
+        await startMcp(cfg.rootPath);
+        return 0;
+      }
       case 'review':
       case 'ship': {
         const r = await review(cfg.rootPath, command.slice(1).join(' '));
@@ -390,6 +399,7 @@ async function main(): Promise<number> {
         return 0;
       }
       case 'visual': {
+        const { visual } = await import('./visual.js');
         const data = await visual(cfg.rootPath, command[1] ?? '', opts.baseline === true);
         logger.log(JSON.stringify(data, null, 2));
         return data.results.some((row) => row.changed > 0) ? 1 : 0;

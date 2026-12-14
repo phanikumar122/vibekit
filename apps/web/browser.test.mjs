@@ -152,6 +152,25 @@ test('dashboard workflows on desktop and mobile', { timeout: 60000 }, async (t) 
   await page.waitForSelector('[data-compare="1"]');
   assert.match(await readFile(join(root, 'Nav.tsx'), 'utf8'), /function Nav/);
   await checkWidth();
+  execFileSync('git', ['remote', 'add', 'origin', 'git@github.com:example/demo.git'], {
+    cwd: root,
+    windowsHide: true,
+  });
+  await writeFile(join(root, 'server.ts'), "app.get('/api/health', handler)");
+  await go('playground');
+  await page.selectOption('#route', '0');
+  await page.click('#http button');
+  await page.waitForSelector('#response pre');
+  assert.equal(JSON.parse(await page.innerText('#response pre')).ok, true);
+  await checkWidth();
+  await go('integrations');
+  await page.fill('#base', 'main');
+  await page.fill('#head', 'feature/cart');
+  await page.fill('#pr-title', 'Cart & total');
+  const link = new URL(await page.getAttribute('#compare-link', 'href'));
+  assert.equal(link.pathname, '/example/demo/compare/main...feature%2Fcart');
+  assert.equal(link.searchParams.get('title'), 'Cart & total');
+  await checkWidth();
   await page.click('#project');
   await page.click('dialog a:last-of-type');
   await page.waitForSelector('.metrics');
@@ -188,3 +207,21 @@ test(
     );
   },
 );
+
+test('Visual Inspector selects an element, generates a prompt and exits', async (t) => {
+  const browser = await chromium.launch(
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
+  );
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  await page.setContent('<button id="cart" style="padding:13px;border-radius:7px">Cart</button>');
+  await page.addScriptTag({ path: 'extensions/chrome/inspect.js' });
+  await page.click('#cart');
+  const prompt = await page.getByLabel('UI prompt').inputValue();
+  assert.match(prompt, /button#cart/);
+  assert.match(prompt, /padding: 13px/);
+  assert.match(prompt, /border-radius: 7px/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.getByLabel('UI prompt').count(), 0);
+});

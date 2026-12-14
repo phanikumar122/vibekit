@@ -1,0 +1,51 @@
+{
+  "name": "vibekit-local",
+  "displayName": "VibeKit",
+  "publisher": "vibekit",
+  "version": "0.4.0",
+  "description": "Use VibeKit from your active workspace.",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "vibekit.resume",
+        "title": "VibeKit: Resume Session"
+      },
+      {
+        "command": "vibekit.context",
+        "title": "VibeKit: Build Context"
+      },
+      {
+        "command": "vibekit.review",
+        "title": "VibeKit: Review Changes"
+      },
+      {
+        "command": "vibekit.ship",
+        "title": "VibeKit: Prepare Release Notes"
+      },
+      {
+        "command": "vibekit.fix",
+        "title": "VibeKit: Diagnose Selected Error"
+      }
+    ],
+    "configuration": {
+      "title": "VibeKit",
+      "properties": {
+        "vibekit.cliPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the built VibeKit apps/cli/dist/cli.js. Defaults to the source checkout when loaded from extensions/vscode."
+        }
+      }
+    }
+  }
+}

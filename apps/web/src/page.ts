@@ -31,10 +31,13 @@ export function renderPage() {
     <a href="#changes">Review &amp; ship</a>
     <a href="#checkpoints">Checkpoints</a>
     <a href="#components">Component Finder</a>
+    <span class="eyebrow">Connect</span>
+    <a href="#playground">API Playground</a>
+    <a href="#integrations">Integrations</a>
   </nav>
   <div class="sidebar-foot">
     <button id="help">Keyboard shortcuts</button>
-    <div class="server"><span><i></i>Local server</span><code>v0.3.0</code></div>
+    <div class="server"><span><i></i>Local server</span><code>v0.4.0</code></div>
   </div>
 </aside>
 <div id="workspace">

@@ -34,6 +34,8 @@ commands) that every module reads from. Observations are always labeled
 
 [Review & ship, checkpoints, component search and screenshot comparisons](docs/CHANGES.md) help you check edits before merging.
 
+[Connect VibeKit 0.4 to VS Code, Chrome, MCP and GitHub, or try a local API](docs/INTEGRATIONS.md).
+
 ## Quick start
 
 ```bash

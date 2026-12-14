@@ -1,6 +1,6 @@
 {
   "name": "@vibekit/cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@vibekit/ai-providers": "*",
     "@vibekit/design-doctor": "*",
     "@vibekit/project-analyzer": "*",
@@ -22,7 +23,8 @@
     "@vibekit/web": "*",
     "@vibekit/workspace": "*",
     "playwright-core": "^1.66.0",
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

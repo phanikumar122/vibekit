@@ -1406,3 +1406,12 @@ nav a + .eyebrow {
 dialog pre {
   max-height: 25vh;
 }
+main [hidden] {
+  display: none !important;
+}
+nav a {
+  padding-block: 7px;
+}
+nav a + .eyebrow {
+  margin-top: 16px;
+}

@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "VibeKit Visual Inspector",
+  "version": "0.4.0",
+  "description": "Select a rendered element and copy a UI improvement prompt.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "Select an element with VibeKit"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  }
+}

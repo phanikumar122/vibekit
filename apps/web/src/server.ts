@@ -36,6 +36,8 @@ import {
 } from '@vibekit/vibeshield';
 import type { ProjectContext } from '@vibekit/shared-types';
 import {
+  github,
+  routes,
   review,
   checkpoint,
   checkpoints,
@@ -78,7 +80,7 @@ function send(res: ServerResponse, status: number, body: string, type: string): 
     'cache-control': 'no-store',
     'x-content-type-options': 'nosniff',
     'content-security-policy':
-      "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'",
+      "default-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://localhost:* https://127.0.0.1:*; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'",
   });
   res.end(body);
 }
@@ -121,6 +123,10 @@ export async function handleApi(
   res: ServerResponse,
 ): Promise<void> {
   const root = state.root;
+  if (req.method === 'GET' && pathname === '/api/routes')
+    return sendJson(res, 200, await routes(root));
+  if (req.method === 'GET' && pathname === '/api/github')
+    return sendJson(res, 200, await github(root));
   if (req.method === 'GET' && pathname === '/api/components')
     return sendJson(res, 200, await components(root));
   if (req.method === 'GET' && pathname === '/api/checkpoints')
@@ -436,7 +442,9 @@ export function createVibekitServer(root: string = process.cwd(), projects: stri
       }
       if (
         req.method === 'GET' &&
-        /^\/client\/(app|ui|overview|prompt|design|validation|daily|changes)\.js$/.test(pathname)
+        /^\/client\/(app|ui|overview|prompt|design|validation|daily|changes|integrations)\.js$/.test(
+          pathname,
+        )
       ) {
         const js = await fs.readFile(new URL('../dist' + pathname, import.meta.url), 'utf8');
         send(res, 200, js, 'text/javascript; charset=utf-8');

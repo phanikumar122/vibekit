@@ -1,4 +1,6 @@
 const paths: Record<string, string> = {
+  playground: 'M3 5h18v14H3zM7 9l3 3-3 3M13 15h4',
+  integrations: 'M7 3v5m10-5v5M5 8h14v4a7 7 0 0 1-14 0zM12 19v3',
   changes: 'M6 3v12M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 9q0 7-9 8',
   checkpoints: 'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l3 2',
   components: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',

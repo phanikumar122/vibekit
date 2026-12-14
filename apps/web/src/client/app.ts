@@ -6,7 +6,10 @@ import { design } from './design.js';
 import { reports, shield } from './validation.js';
 
 import { changes, checkpoints, components } from './changes.js';
+import { playground, integrations } from './integrations.js';
 const pages = {
+  playground,
+  integrations,
   changes,
   checkpoints,
   components,
