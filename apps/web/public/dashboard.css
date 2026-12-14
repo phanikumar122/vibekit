@@ -1393,3 +1393,16 @@ nav a {
 nav a + .eyebrow {
   margin-top: 21px;
 }
+.tool-results {
+  margin-top: var(--gap);
+}
+.editor {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.editor > * {
+  min-width: 0;
+}
+dialog pre {
+  max-height: 25vh;
+}

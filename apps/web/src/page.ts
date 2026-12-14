@@ -27,10 +27,14 @@ export function renderPage() {
     <a href="#fix">Error to Fix</a>
     <a href="#design">Design Doctor</a>
     <a href="#shield">VibeShield</a>
+    <span class="eyebrow">Changes</span>
+    <a href="#changes">Review &amp; ship</a>
+    <a href="#checkpoints">Checkpoints</a>
+    <a href="#components">Component Finder</a>
   </nav>
   <div class="sidebar-foot">
     <button id="help">Keyboard shortcuts</button>
-    <div class="server"><span><i></i>Local server</span><code>v0.2.0</code></div>
+    <div class="server"><span><i></i>Local server</span><code>v0.3.0</code></div>
   </div>
 </aside>
 <div id="workspace">

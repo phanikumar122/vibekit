@@ -36,6 +36,13 @@ import {
 } from '@vibekit/vibeshield';
 import type { ProjectContext } from '@vibekit/shared-types';
 import {
+  review,
+  checkpoint,
+  checkpoints,
+  compare,
+  preview,
+  restore,
+  components,
   resume,
   saveMemory,
   instructions,
@@ -113,6 +120,42 @@ export async function handleApi(
   req: IncomingMessage,
   res: ServerResponse,
 ): Promise<void> {
+  const root = state.root;
+  if (req.method === 'GET' && pathname === '/api/components')
+    return sendJson(res, 200, await components(root));
+  if (req.method === 'GET' && pathname === '/api/checkpoints')
+    return sendJson(res, 200, await checkpoints(root));
+  if (
+    req.method === 'POST' &&
+    ['/api/review', '/api/checkpoint', '/api/compare', '/api/preview', '/api/restore'].includes(
+      pathname,
+    )
+  ) {
+    const body = await readBody(req);
+    if (!isRecord(body)) throw new RequestError('Expected an object.');
+    const id = String(body.id ?? ''),
+      name = String(body.name ?? '');
+    try {
+      switch (pathname) {
+        case '/api/review':
+          return sendJson(res, 200, await review(root, String(body.task ?? '')));
+        case '/api/checkpoint':
+          return sendJson(res, 200, await checkpoint(root, name));
+        case '/api/compare':
+          return sendJson(res, 200, await compare(root, id));
+        case '/api/preview':
+          return sendJson(res, 200, await preview(root, id, name));
+        case '/api/restore':
+          return sendJson(
+            res,
+            200,
+            await restore(root, id, name, String(body.revision ?? ''), body.confirmed === true),
+          );
+      }
+    } catch (e) {
+      throw new RequestError((e as Error).message);
+    }
+  }
   if (pathname === '/api/resume' && req.method === 'GET') {
     sendJson(res, 200, await resume(state.root));
     return;
@@ -393,7 +436,7 @@ export function createVibekitServer(root: string = process.cwd(), projects: stri
       }
       if (
         req.method === 'GET' &&
-        /^\/client\/(app|ui|overview|prompt|design|validation|daily)\.js$/.test(pathname)
+        /^\/client\/(app|ui|overview|prompt|design|validation|daily|changes)\.js$/.test(pathname)
       ) {
         const js = await fs.readFile(new URL('../dist' + pathname, import.meta.url), 'utf8');
         send(res, 200, js, 'text/javascript; charset=utf-8');

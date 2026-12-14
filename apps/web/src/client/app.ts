@@ -5,7 +5,20 @@ import { promptPage } from './prompt.js';
 import { design } from './design.js';
 import { reports, shield } from './validation.js';
 
-const pages = { overview, daily, context, fix, reports, prompt: promptPage, design, shield };
+import { changes, checkpoints, components } from './changes.js';
+const pages = {
+  changes,
+  checkpoints,
+  components,
+  overview,
+  daily,
+  context,
+  fix,
+  reports,
+  prompt: promptPage,
+  design,
+  shield,
+};
 const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
 const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 links.forEach((link) => link.insertAdjacentHTML('afterbegin', icon(link.hash.slice(1), 19)));

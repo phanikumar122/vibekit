@@ -1,4 +1,7 @@
 const paths: Record<string, string> = {
+  changes: 'M6 3v12M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 9q0 7-9 8',
+  checkpoints: 'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l3 2',
+  components: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   daily: 'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3zM12 6v16',
   context: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',
   fix: 'M14 7a5 5 0 0 1 6-5l-3 4 2 2 3-2a5 5 0 0 1-7 6L6 21a2 2 0 0 1-3-3l9-9z',

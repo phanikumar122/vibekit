@@ -1,5 +1,11 @@
 #!/usr/bin/env node
+import { visual } from './visual.js';
 import {
+  review,
+  components,
+  checkpoint,
+  compare,
+  checkpoints,
   resume,
   memory,
   saveMemory,
@@ -38,6 +44,12 @@ interface CliConfig {
 const HELP = `vibekit — quality tooling for vibe coding
 
 Usage:
+  vibekit review [task]          Group Git changes by relevance to a task.
+  vibekit ship [task]            Draft commit, PR, changelog and release checklist.
+  vibekit components [query]     Find reusable exports.
+  vibekit checkpoint [name]      Save supported sources or list checkpoints.
+  vibekit compare <id>           Show changes to saved files.
+  vibekit visual <url>           Compare screenshots or capture with --baseline.
   vibekit resume                 Summarize the current session.
   vibekit memory [--file json]   Show memory or import project notes.
   vibekit context <request>      Suggest source excerpts within --budget tokens.
@@ -371,6 +383,34 @@ async function main(): Promise<number> {
 
   try {
     switch (c0) {
+      case 'review':
+      case 'ship': {
+        const r = await review(cfg.rootPath, command.slice(1).join(' '));
+        logger.log(cfg.json ? JSON.stringify(r, null, 2) : c0 === 'review' ? r.text : r.ship);
+        return 0;
+      }
+      case 'visual': {
+        const data = await visual(cfg.rootPath, command[1] ?? '', opts.baseline === true);
+        logger.log(JSON.stringify(data, null, 2));
+        return data.results.some((row) => row.changed > 0) ? 1 : 0;
+      }
+      case 'compare':
+      case 'checkpoint':
+      case 'components': {
+        const query = command.slice(1).join(' ');
+        const value =
+          c0 === 'compare'
+            ? await compare(cfg.rootPath, query)
+            : c0 === 'components'
+              ? (await components(cfg.rootPath)).filter((r) =>
+                  (r.name + ' ' + r.file).toLowerCase().includes(query.toLowerCase()),
+                )
+              : query
+                ? await checkpoint(cfg.rootPath, query)
+                : await checkpoints(cfg.rootPath);
+        logger.log(JSON.stringify(value, null, 2));
+        return 0;
+      }
       case 'resume':
       case 'memory':
       case 'context':

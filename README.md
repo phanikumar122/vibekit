@@ -32,6 +32,8 @@ commands) that every module reads from. Observations are always labeled
 
 [Memory, resume, context, error help and project switching](docs/DAILY.md) are available in the dashboard and CLI.
 
+[Review & ship, checkpoints, component search and screenshot comparisons](docs/CHANGES.md) help you check edits before merging.
+
 ## Quick start
 
 ```bash

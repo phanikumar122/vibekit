@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
@@ -130,6 +131,27 @@ test('dashboard workflows on desktop and mobile', { timeout: 60000 }, async (t) 
   await page.fill('#log', 'TypeError: Cannot read properties of undefined');
   await page.click('#diagnosis button');
   await page.waitForSelector('#diagnosed pre');
+  await writeFile(join(root, 'Nav.tsx'), 'export function Nav() {return null}');
+  execFileSync('git', ['init', '-q'], { cwd: root, windowsHide: true });
+  await go('changes');
+  await page.waitForSelector('#draft pre');
+  assert.match(await download('#draft .saveText'), /Nav.tsx/);
+  await checkWidth();
+  await go('components');
+  await page.fill('#symbol', 'Nav');
+  await page.getByText('Nav', { exact: true }).waitFor();
+  await checkWidth();
+  await go('checkpoints');
+  await page.fill('#label', 'Save navigation');
+  await page.click('#snapshot button');
+  await page.waitForSelector('[data-compare]');
+  await writeFile(join(root, 'Nav.tsx'), 'changed');
+  await page.click('[data-compare]');
+  await page.click('[data-preview]');
+  await page.click('#restore');
+  await page.waitForSelector('[data-compare="1"]');
+  assert.match(await readFile(join(root, 'Nav.tsx'), 'utf8'), /function Nav/);
+  await checkWidth();
   await page.click('#project');
   await page.click('dialog a:last-of-type');
   await page.waitForSelector('.metrics');
@@ -137,3 +159,32 @@ test('dashboard workflows on desktop and mobile', { timeout: 60000 }, async (t) 
   assert.equal(await page.inputValue('#rules'), '');
   assert.deepEqual(errors, []);
 });
+
+test(
+  'visual comparison detects deliberate changes at both viewport sizes',
+  { timeout: 60000 },
+  async (t) => {
+    const { createServer } = await import('node:http');
+    const { visual } = await import('../cli/dist/visual.js');
+    const root = await mkdtemp(join(tmpdir(), 'visual-test-'));
+    t.after(() => rm(root, { force: true, recursive: true, maxRetries: 3 }));
+    let background = 'white';
+    const server = createServer((_, res) => {
+      res.setHeader('Content-Type', 'text/html');
+      res.end('<body style="background:' + background + '">');
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    const url = 'http://127.0.0.1:' + server.address().port;
+    await visual(root, url, true);
+    assert.deepEqual(
+      (await visual(root, url, false)).results.map((r) => r.changed),
+      [0, 0],
+    );
+    background = 'black';
+    assert.deepEqual(
+      (await visual(root, url, false)).results.map((r) => r.changed),
+      [390 * 844, 1440 * 900],
+    );
+  },
+);
