@@ -1,0 +1,76 @@
+# Dependencies and package manager caches
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+*.tgz
+
+# Compiled output and tooling caches
+dist/
+build/
+.next/
+out/
+.cache/
+.turbo/
+.vite/
+.eslintcache
+.prettiercache
+*.tsbuildinfo
+
+# Local environment and private key material
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Project-local prompts, validation reports and tool settings
+.vibekit/
+.agents/
+.codex/
+.claude/
+.cursor/
+
+# Local planning and unused development database setup
+/TASKS.md
+/docker-compose.yml
+/docker-compose.override.yml
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Test output, browser traces and logs
+coverage/
+.nyc_output/
+.playwright/
+playwright-report/
+blob-report/
+test-results/
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor, OS and temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+tmp/
+temp/
+*.tmp
+*.bak

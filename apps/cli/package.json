@@ -1,0 +1,29 @@
+{
+  "name": "@vibekit/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "vibekit": "./dist/cli.js"
+  },
+  "main": "./dist/cli.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vibekit/ai-providers": "*",
+    "@vibekit/design-doctor": "*",
+    "@vibekit/project-analyzer": "*",
+    "@vibekit/prompt-engine": "*",
+    "@vibekit/shared-types": "*",
+    "@vibekit/vibeshield": "*",
+    "@vibekit/web": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

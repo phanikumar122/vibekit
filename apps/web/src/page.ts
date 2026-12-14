@@ -1,0 +1,49 @@
+export function renderPage() {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VibeKit</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="preload" as="font" href="/dm-sans.woff2" type="font/woff2" crossorigin>
+  <script type="module" src="/client/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div id="scrim" hidden></div>
+<aside id="sidebar">
+  <button id="dismiss" class="square" aria-label="Close navigation"></button>
+  <a href="#overview" class="brand"><img src="/logo.svg" alt="" width="33" height="30">VibeKit</a>
+  <nav aria-label="Workspace">
+    <span class="eyebrow">Workspace</span>
+    <a href="#overview">Overview</a>
+    <a href="#reports">Reports</a>
+    <span class="eyebrow">Developer tools</span>
+    <a href="#prompt">Prompt Engineer</a>
+    <a href="#design">Design Doctor</a>
+    <a href="#shield">VibeShield</a>
+  </nav>
+  <div class="sidebar-foot">
+    <button id="help">Keyboard shortcuts</button>
+    <div class="server"><span><i></i>Local server</span><code>v0.1.0</code></div>
+  </div>
+</aside>
+<div id="workspace">
+  <header>
+    <div class="flex crumb"><button class="square" id="toggle" aria-label="Toggle sidebar" aria-controls="sidebar"></button>
+      <a id="project" href="#overview">Project</a><span id="divider"></span><span id="view"></span>
+    </div>
+    <div class="flex">
+      <button id="jump"></button>
+      <button id="theme" class="square" aria-label="Switch theme"></button>
+    </div>
+  </header>
+  <main id="content" tabindex="-1"><p role="status">Reading project…</p></main>
+</div>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>`;
+}

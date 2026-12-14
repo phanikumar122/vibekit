@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vibekit/vibekit/main/schemas/config.schema.json",
+  "name": "my-project",
+  "framework": "auto",
+  "ai": {
+    "provider": "none",
+    "allowRemote": false
+  }
+}

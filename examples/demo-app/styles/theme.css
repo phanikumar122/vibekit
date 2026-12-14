@@ -1,0 +1,41 @@
+:root {
+  --color-primary: #2563eb;
+  --color-surface: #ffffff;
+  --color-text: #111827;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --radius-md: 0.5rem;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: #111827;
+  background-color: #ffffff;
+}
+
+.btn {
+  background-color: #2563eb;
+  color: #ffffff;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.btn-secondary {
+  /* Near-identical shade to --color-primary — a design inconsistency. */
+  background-color: #2a65ed;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 8px 16px;
+}
+
+.card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Low-contrast muted text that may fail WCAG AA. */
+.muted {
+  color: #cccccc;
+}

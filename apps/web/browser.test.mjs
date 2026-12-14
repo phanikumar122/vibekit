@@ -1,0 +1,117 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright-core';
+import { startServer } from './dist/server.js';
+
+test('dashboard workflows on desktop and mobile', { timeout: 60000 }, async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'vibekit-ui-'));
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }));
+  await writeFile(
+    join(root, 'package.json'),
+    JSON.stringify({
+      scripts: {
+        test: 'node -e "setTimeout(()=>console.log(12345),1000)"',
+        lint: 'node -e "process.exit(1)"',
+      },
+      dependencies: { react: '18', typescript: '5' },
+    }),
+  );
+  await writeFile(join(root, 'theme.css'), ':root {--color-primary:#037ae3;} p {color:#ccc;}');
+  const server = await startServer({ port: 0, root, host: '127.0.0.1' });
+  t.after(() => server.close());
+  const browser = await chromium.launch(
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
+  );
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport: { width: 1366, height: 880 },
+    reducedMotion: 'reduce',
+  });
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('response', (r) => {
+    if (!r.ok() && r.status() !== 304) errors.push(r.url());
+  });
+  const checkWidth = async () =>
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+    );
+  const download = async (selector) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click(selector)]);
+    return readFile(await file.path(), 'utf8');
+  };
+  await page.goto('http://127.0.0.1:' + server.address().port);
+  await page.click('#scan');
+  await page.locator('#toast').getByText('Project refreshed').waitFor();
+  await page.click('.metric:first-child');
+  await page.fill('#filter', 'theme');
+  assert.equal(await page.locator('#results .line').count(), 1);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog[open]', { state: 'hidden' });
+  await page.keyboard.press('Control+k');
+  await page.fill('#filter', 'prompt');
+  await page.keyboard.press('Enter');
+  await page.fill('#original', 'Fix the <header> on narrow screens');
+  await page.selectOption('#category', 'bug-fix');
+  await page.selectOption('#detailLevel', 'detailed');
+  await page.fill('#constraints', 'Keep existing navigation');
+  await page
+    .locator('#score')
+    .getByText(/\d+\/100/)
+    .waitFor();
+  await page.keyboard.press('Control+Enter');
+  await page.waitForSelector('#download');
+  const markdown = await download('#download');
+  assert.match(markdown, /Implementation plan/);
+  assert.match(markdown, /Keep existing navigation/);
+  assert.match(markdown, /<header>/);
+  await page.click('#clear');
+  await page.fill('#search', 'narrow');
+  await page.click('.entry');
+  assert.equal(await page.inputValue('#category'), 'bug-fix');
+  assert.equal(await page.inputValue('#detailLevel'), 'detailed');
+  await page.click('#theme');
+  await page.reload();
+  await page.waitForSelector('html[data-theme=light] #composer');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await checkWidth();
+  async function go(key) {
+    await page.click('#toggle');
+    await page.click('nav a[href="#' + key + '"]');
+  }
+  await go('design');
+  await page.selectOption('#severity', 'review');
+  assert.equal(await page.locator('#findings details').count(), 1);
+  assert.match(await download('#download'), /--color-primary: #037ae3/);
+  await writeFile(join(root, 'more.css'), '.p {color:#bbb;}');
+  await page.click('#rescan');
+  await page.locator('#findings details').nth(1).waitFor();
+  await checkWidth();
+  await go('shield');
+  await page.uncheck('[value=lint]');
+  await page.click('#run');
+  await page.getByText('Running test', { exact: true }).waitFor();
+  await go('overview');
+  await page.waitForSelector('.metrics');
+  await checkWidth();
+  await go('shield');
+  await page.click('#run-result a');
+  await page.click('#detail details:first-of-type summary');
+  assert.match(await page.locator('#detail pre').innerText(), /12345/);
+  const report = JSON.parse(await download('#export'));
+  assert.deepEqual(
+    report.checks.map((c) => c.status),
+    ['passed'],
+  );
+  await checkWidth();
+  await go('reports');
+  await page.waitForSelector('#runs .run');
+  assert.equal(await page.locator('#runs .run').count(), 1);
+  await checkWidth();
+  assert.deepEqual(errors, []);
+});

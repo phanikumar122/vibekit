@@ -1,0 +1,10 @@
+{
+  "name": "shield-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node test/sum.test.js",
+    "typecheck": "node -e \"console.log('typecheck ok')\"",
+    "lint": "node -e \"console.log('lint ok')\""
+  }
+}

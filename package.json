@@ -1,0 +1,33 @@
+{
+  "name": "vibekit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VibeKit — the AI-powered quality platform for vibe coding",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build --workspace=@vibekit/shared-types && npm run build --workspace=@vibekit/ai-providers --workspace=@vibekit/project-analyzer && npm run build --workspace=@vibekit/design-doctor --workspace=@vibekit/prompt-engine --workspace=@vibekit/vibeshield",
+    "build:apps": "npm run build --workspace=@vibekit/web && npm run build --workspace=@vibekit/cli",
+    "build": "npm run build:packages && npm run build:apps",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "cli": "node apps/cli/dist/cli.js",
+    "web": "node apps/web/dist/server.js",
+    "test:browser": "node --test apps/web/browser.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "eslint": "^9.17.0",
+    "playwright-core": "^1.56.1",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^2.1.8"
+  }
+}
