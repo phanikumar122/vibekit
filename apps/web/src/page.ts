@@ -19,21 +19,24 @@ export function renderPage() {
   <nav aria-label="Workspace">
     <span class="eyebrow">Workspace</span>
     <a href="#overview">Overview</a>
+    <a href="#daily">Memory &amp; resume</a>
     <a href="#reports">Reports</a>
     <span class="eyebrow">Developer tools</span>
     <a href="#prompt">Prompt Engineer</a>
+    <a href="#context">Context Builder</a>
+    <a href="#fix">Error to Fix</a>
     <a href="#design">Design Doctor</a>
     <a href="#shield">VibeShield</a>
   </nav>
   <div class="sidebar-foot">
     <button id="help">Keyboard shortcuts</button>
-    <div class="server"><span><i></i>Local server</span><code>v0.1.0</code></div>
+    <div class="server"><span><i></i>Local server</span><code>v0.2.0</code></div>
   </div>
 </aside>
 <div id="workspace">
   <header>
     <div class="flex crumb"><button class="square" id="toggle" aria-label="Toggle sidebar" aria-controls="sidebar"></button>
-      <a id="project" href="#overview">Project</a><span id="divider"></span><span id="view"></span>
+      <button class="plain" id="project" aria-label="Switch project">Project</button><span id="divider"></span><span id="view"></span>
     </div>
     <div class="flex">
       <button id="jump"></button>

@@ -1,6 +1,6 @@
 {
   "name": "@vibekit/web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -26,7 +26,8 @@
     "@vibekit/project-analyzer": "*",
     "@vibekit/prompt-engine": "*",
     "@vibekit/shared-types": "*",
-    "@vibekit/vibeshield": "*"
+    "@vibekit/vibeshield": "*",
+    "@vibekit/workspace": "*"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

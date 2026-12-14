@@ -145,7 +145,7 @@ h2,
 .action,
 .line,
 .tags,
-.crumb a,
+#project,
 summary,
 .metric span,
 .server,
@@ -404,15 +404,15 @@ header {
   gap: 12px;
   min-width: 0;
 }
-.crumb a {
+#project {
   color: var(--muted);
   border-left: 1px solid var(--border);
   padding-left: 20px;
 }
-.crumb a:hover {
+#project:hover {
   color: var(--text);
 }
-.crumb a span {
+#project span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1144,10 +1144,10 @@ dialog .between:first-child {
     gap: 8px;
     font-size: 13px;
   }
-  .crumb a {
+  #project {
     padding-left: 12px;
   }
-  .crumb a span {
+  #project span {
     max-width: 20vw;
   }
   #jump {
@@ -1279,7 +1279,7 @@ dialog .between:first-child {
   }
 }
 @media (max-width: 480px) {
-  .crumb a,
+  #project,
   #divider {
     display: none;
   }
@@ -1331,4 +1331,65 @@ dialog .between:first-child {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+#project {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+@media (max-width: 480px) {
+  #project span,
+  #project svg:last-child {
+    display: none;
+  }
+  #project {
+    padding: 4px;
+    border: 0;
+  }
+}
+.quick {
+  gap: 18px;
+}
+.editor {
+  display: grid;
+  gap: 16px;
+}
+.editor textarea {
+  min-height: 84px;
+}
+.editor textarea.large {
+  min-height: 160px;
+}
+.choose {
+  max-height: 340px;
+  overflow: auto;
+}
+.choose label {
+  cursor: pointer;
+}
+.choose code {
+  font-size: 12px;
+}
+.choose .line {
+  padding: 10px 0;
+}
+.section-name h2 {
+  font-size: 21px;
+}
+.notes {
+  padding: 18px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.preview {
+  max-height: 530px;
+}
+nav a {
+  padding-block: 9px;
+  margin: 1px 0;
+}
+nav a + .eyebrow {
+  margin-top: 21px;
 }

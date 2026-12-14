@@ -110,7 +110,7 @@ export async function overview(main: HTMLElement) {
     <div class="metrics">${metrics.map(([key, label, n], idx) => `<button class="plain metric" data-idx="${idx}"><span>${icon(key, 17)}${label}</span><strong>${n.toLocaleString()}</strong></button>`).join('')}</div>
   </section>
   ${warnings.map(warning).join('')}
-  <h2 class="section-name">Developer tools</h2>
+  <div class="between wrap section-name"><h2>Developer tools</h2><div class="flex wrap quick"><a class="action" href="#daily">Resume session</a><a class="action" href="#context">Build context</a><a class="action" href="#fix">Debug error</a></div></div>
   <div class="tools">${tools
     .map(
       ([key, label, desc]) => `<a class="panel tool ${key}" href="#${key}">

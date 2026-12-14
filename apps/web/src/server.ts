@@ -35,6 +35,15 @@ import {
   type Progress,
 } from '@vibekit/vibeshield';
 import type { ProjectContext } from '@vibekit/shared-types';
+import {
+  resume,
+  saveMemory,
+  instructions,
+  memory,
+  buildContext,
+  diagnose,
+  type Memory,
+} from '@vibekit/workspace';
 import { renderPage } from './page.js';
 export type { PromptHistoryEntry };
 
@@ -104,6 +113,34 @@ export async function handleApi(
   req: IncomingMessage,
   res: ServerResponse,
 ): Promise<void> {
+  if (pathname === '/api/resume' && req.method === 'GET') {
+    sendJson(res, 200, await resume(state.root));
+    return;
+  }
+  if (req.method === 'POST' && ['/api/memory', '/api/context', '/api/fix'].includes(pathname)) {
+    const data = await readBody(req);
+    if (!isRecord(data)) throw new RequestError('Expected a JSON object.');
+    try {
+      const root = state.root;
+      if (pathname === '/api/memory')
+        sendJson(res, 200, await saveMemory(root, data as unknown as Memory));
+      else if (pathname === '/api/context')
+        sendJson(
+          res,
+          200,
+          await buildContext(
+            root,
+            String(data.text ?? ''),
+            Number(data.budget ?? 3000),
+            data.files as string[] | undefined,
+          ),
+        );
+      else sendJson(res, 200, await diagnose(root, String(data.text ?? '')));
+    } catch (err) {
+      throw new RequestError((err as Error).message);
+    }
+    return;
+  }
   if (pathname === '/api/health' && req.method === 'GET') {
     sendJson(res, 200, { ok: true, root: state.root, timestamp: new Date().toISOString() });
     return;
@@ -172,11 +209,12 @@ export async function handleApi(
     }
     const { context } = await analyzeProject(state.root);
     state.context = context;
+    const guide = instructions(await memory(state.root));
     const input: PromptInput = {
       original,
       category: category as PromptInput['category'],
       detailLevel,
-      constraints,
+      constraints: guide ? [...constraints, guide] : constraints,
       projectContext: context,
     };
     const result = await generatePrompt(input, body.enrich === true).catch((e) => {
@@ -314,12 +352,10 @@ export async function handleApi(
 }
 
 /** Create the HTTP server instance for VibeKit dashboard */
-export function createVibekitServer(root: string = process.cwd()): Server {
-  const state: AppState = {
-    root: path.resolve(root),
-    context: null,
-  };
-
+export function createVibekitServer(root: string = process.cwd(), projects: string[] = []): Server {
+  const states: AppState[] = [...new Set([root, ...projects].map((p) => path.resolve(p)))].map(
+    (root) => ({ root, context: null }),
+  );
   const server = createServer(async (req, res) => {
     try {
       const host = req.headers.host;
@@ -357,7 +393,7 @@ export function createVibekitServer(root: string = process.cwd()): Server {
       }
       if (
         req.method === 'GET' &&
-        /^\/client\/(app|ui|overview|prompt|design|validation)\.js$/.test(pathname)
+        /^\/client\/(app|ui|overview|prompt|design|validation|daily)\.js$/.test(pathname)
       ) {
         const js = await fs.readFile(new URL('../dist' + pathname, import.meta.url), 'utf8');
         send(res, 200, js, 'text/javascript; charset=utf-8');
@@ -369,6 +405,22 @@ export function createVibekitServer(root: string = process.cwd()): Server {
       }
 
       if (pathname.startsWith('/api/')) {
+        const id = Number(
+          new URL(req.url ?? '/', 'http://localhost').searchParams.get('project') ?? 0,
+        );
+        const state = states[id];
+        if (!state) throw new RequestError('Unknown workspace.');
+        if (pathname === '/api/projects' && req.method === 'GET') {
+          sendJson(res, 200, {
+            active: id,
+            projects: states.map(({ root }, index) => ({
+              id: index,
+              root,
+              name: path.basename(root),
+            })),
+          });
+          return;
+        }
         await handleApi(state, pathname, req, res);
         return;
       }
@@ -387,6 +439,7 @@ export function createVibekitServer(root: string = process.cwd()): Server {
 export interface StartServerOptions {
   port?: number;
   host?: string;
+  projects?: string[];
   root?: string;
 }
 
@@ -396,7 +449,11 @@ export async function startServer(options: StartServerOptions = {}): Promise<Ser
   const host = options.host ?? (process.env.HOST || '127.0.0.1');
   const root = options.root ?? (process.env.VIBEKIT_PROJECT_ROOT || process.cwd());
 
-  const server = createVibekitServer(root);
+  const projects =
+    options.projects ?? (process.env.VIBEKIT_PROJECTS ?? '').split(path.delimiter).filter(Boolean);
+  for (const dir of [root, ...projects])
+    if (!(await fs.stat(dir)).isDirectory()) throw new Error('Invalid project directory.');
+  const server = createVibekitServer(root, projects);
 
   return new Promise((resolve, reject) => {
     server.once('error', reject);

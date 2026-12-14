@@ -1,4 +1,7 @@
 const paths: Record<string, string> = {
+  daily: 'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3zM12 6v16',
+  context: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',
+  fix: 'M14 7a5 5 0 0 1 6-5l-3 4 2 2 3-2a5 5 0 0 1-7 6L6 21a2 2 0 0 1-3-3l9-9z',
   overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   reports: 'M14 2H6a2 2 0 0 0-2 2v16q0 2 2 2h12q2 0 2-2V8z M14 2v6h6M8 12h8M8 16h5',
   prompt: 'M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3ZM19 2v6m-3-3h6M20 17v4m-2-2h4',
@@ -48,9 +51,10 @@ export function el<T extends HTMLElement = HTMLElement>(id: string) {
 export function input(id: string) {
   return el<HTMLInputElement>(id);
 }
+export const projectId = new URLSearchParams(location.search).get('project') ?? '0';
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   const req = await fetch(
-    '/api/' + path,
+    '/api/' + path + (path.includes('?') ? '&' : '?') + 'project=' + encodeURIComponent(projectId),
     body === undefined
       ? {}
       : {

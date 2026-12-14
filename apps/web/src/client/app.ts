@@ -1,10 +1,11 @@
+import { daily, context, fix } from './daily.js';
 import { api, dialog, el, esc, icon, input, showDialog, warning } from './ui.js';
 import { overview } from './overview.js';
 import { promptPage } from './prompt.js';
 import { design } from './design.js';
 import { reports, shield } from './validation.js';
 
-const pages = { overview, reports, prompt: promptPage, design, shield };
+const pages = { overview, daily, context, fix, reports, prompt: promptPage, design, shield };
 const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
 const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 links.forEach((link) => link.insertAdjacentHTML('afterbegin', icon(link.hash.slice(1), 19)));
@@ -134,15 +135,30 @@ dialog().onclick = (e) => {
     dialog().close();
 };
 const project = el('project');
-api<{ root: string }>('health')
-  .then(({ root }) => {
+api<{ active: number; projects: { id: number; name: string; root: string }[] }>('projects')
+  .then(({ active, projects }) => {
+    const selected = projects[active]!;
     project.innerHTML =
-      icon('folder', 17) + `<span>${esc(root.split(/[\\/]/).pop() || root)}</span>`;
-    project.title = root;
+      icon('folder', 17) + '<span>' + esc(selected.name) + '</span>' + icon('down', 15);
+    project.title = selected.root;
+    project.onclick = () =>
+      showDialog(
+        'Switch project',
+        projects
+          .map(
+            (p) =>
+              '<a class="line" href="?project=' +
+              p.id +
+              '#overview">' +
+              icon(p.id === active ? 'check' : 'folder') +
+              esc(p.root) +
+              '</a>',
+          )
+          .join('') +
+          '<p class="small">Set VIBEKIT_PROJECTS before starting the server to add more folders.</p>',
+      );
   })
-  .catch(() => {
-    project.textContent = 'Disconnected';
-  });
+  .catch(() => (project.textContent = 'Disconnected'));
 document.querySelector<HTMLAnchorElement>('.skip')!.onclick = (e) => {
   e.preventDefault();
   el('content').focus();

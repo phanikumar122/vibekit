@@ -20,7 +20,9 @@ test('dashboard workflows on desktop and mobile', { timeout: 60000 }, async (t) 
     }),
   );
   await writeFile(join(root, 'theme.css'), ':root {--color-primary:#037ae3;} p {color:#ccc;}');
-  const server = await startServer({ port: 0, root, host: '127.0.0.1' });
+  const other = await mkdtemp(join(tmpdir(), 'other-'));
+  t.after(() => rm(other, { recursive: true, force: true }));
+  const server = await startServer({ port: 0, root, projects: [other], host: '127.0.0.1' });
   t.after(() => server.close());
   const browser = await chromium.launch(
     process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
@@ -113,5 +115,25 @@ test('dashboard workflows on desktop and mobile', { timeout: 60000 }, async (t) 
   await page.waitForSelector('#runs .run');
   assert.equal(await page.locator('#runs .run').count(), 1);
   await checkWidth();
+  await go('daily');
+  await page.fill('#rules', 'Use tokens');
+  await page.click('#memory button[type=submit]');
+  await page.getByText('Project memory saved').waitFor();
+  assert.match(await download('[data-export="AGENTS.md"]'), /Use tokens/);
+  await go('context');
+  await page.fill('#request', 'theme');
+  await page.click('#builder button');
+  await page.waitForSelector('#packet pre');
+  assert.match(await page.innerText('#packet pre'), /theme.css/);
+  await checkWidth();
+  await go('fix');
+  await page.fill('#log', 'TypeError: Cannot read properties of undefined');
+  await page.click('#diagnosis button');
+  await page.waitForSelector('#diagnosed pre');
+  await page.click('#project');
+  await page.click('dialog a:last-of-type');
+  await page.waitForSelector('.metrics');
+  await go('daily');
+  assert.equal(await page.inputValue('#rules'), '');
   assert.deepEqual(errors, []);
 });

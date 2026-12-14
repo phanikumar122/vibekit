@@ -1,4 +1,12 @@
 #!/usr/bin/env node
+import {
+  resume,
+  memory,
+  saveMemory,
+  instructions,
+  diagnose,
+  buildContext,
+} from '@vibekit/workspace';
 /**
  * VibeKit CLI — quality tooling for vibe coding.
  *
@@ -30,6 +38,10 @@ interface CliConfig {
 const HELP = `vibekit — quality tooling for vibe coding
 
 Usage:
+  vibekit resume                 Summarize the current session.
+  vibekit memory [--file json]   Show memory or import project notes.
+  vibekit context <request>      Suggest source excerpts within --budget tokens.
+  vibekit fix --file <log>       Turn an error into a debugging prompt.
   vibekit init                   Initialize VibeKit config in the current project.
   vibekit scan                   Analyze the project and report detected tech and issues.
   vibekit prompt                 Generate a structured sample prompt.
@@ -151,6 +163,7 @@ async function cmdPrompt(cfg: CliConfig, logger: Logger, opts: ParsedArgs['opts'
       original,
       category: category as PromptInput['category'],
       detailLevel,
+      constraints: [instructions(await memory(cfg.rootPath))].filter(Boolean),
       projectContext: context,
     },
     opts.ai === true,
@@ -317,7 +330,7 @@ function parseArgs(argv: string[]): ParsedArgs {
       const key = a.slice(2);
       const next = argv[i + 1];
       if (
-        ['text', 'category', 'detail', 'checks', 'cwd', 'file', 'port'].includes(key) &&
+        ['budget', 'text', 'category', 'detail', 'checks', 'cwd', 'file', 'port'].includes(key) &&
         next &&
         !next.startsWith('--')
       ) {
@@ -358,6 +371,36 @@ async function main(): Promise<number> {
 
   try {
     switch (c0) {
+      case 'resume':
+      case 'memory':
+      case 'context':
+      case 'fix': {
+        const root = cfg.rootPath;
+        const text =
+          typeof opts.file === 'string'
+            ? await fs.readFile(path.resolve(root, opts.file), 'utf8')
+            : String(opts.text ?? command.slice(1).join(' '));
+        if (c0 === 'memory') {
+          const current = await memory(root);
+          const data = opts.file
+            ? await saveMemory(root, {
+                ...current,
+                ...JSON.parse(text),
+                revision: current.revision,
+              })
+            : current;
+          logger.log(JSON.stringify(data, null, 2));
+        } else {
+          const result =
+            c0 === 'resume'
+              ? await resume(root)
+              : c0 === 'context'
+                ? await buildContext(root, text, Number(opts.budget ?? 3000))
+                : await diagnose(root, text);
+          logger.log(cfg.json ? JSON.stringify(result, null, 2) : result.text);
+        }
+        return 0;
+      }
       case 'init':
         await cmdInit(cfg, logger);
         return 0;

@@ -28,6 +28,10 @@ commands) that every module reads from. Observations are always labeled
 `confirmed` (read directly from source), `inference` (derived by analysis), or
 `suggestion` (unverified). VibeKit never presents an inference as a fact.
 
+## Daily tools
+
+[Memory, resume, context, error help and project switching](docs/DAILY.md) are available in the dashboard and CLI.
+
 ## Quick start
 
 ```bash

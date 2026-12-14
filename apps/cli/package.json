@@ -1,6 +1,6 @@
 {
   "name": "@vibekit/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -19,7 +19,8 @@
     "@vibekit/prompt-engine": "*",
     "@vibekit/shared-types": "*",
     "@vibekit/vibeshield": "*",
-    "@vibekit/web": "*"
+    "@vibekit/web": "*",
+    "@vibekit/workspace": "*"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
