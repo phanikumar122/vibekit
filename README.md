@@ -1,5 +1,9 @@
 # VibeKit
 
+[Open the interactive dashboard](https://phanikumar122.github.io/vibekit/)
+
+The GitHub Pages edition uses the bundled sample app. Try prompt generation, context selection, debugging, memory and design analysis in your browser. Session data stays in the current tab. Run the local dashboard for your own files, Git, validation scripts, checkpoints and local API requests.
+
 > The AI-powered quality platform for vibe coding.
 
 VibeKit is an open-source developer tool that helps you build applications with
@@ -34,7 +38,7 @@ commands) that every module reads from. Observations are always labeled
 
 [Review & ship, checkpoints, component search and screenshot comparisons](docs/CHANGES.md) help you check edits before merging.
 
-[Connect VibeKit 0.4 to VS Code, Chrome, MCP and GitHub, or try a local API](docs/INTEGRATIONS.md).
+[Connect VibeKit to VS Code, Chrome, MCP and GitHub, or try a local API](docs/INTEGRATIONS.md).
 
 ## Quick start
 
@@ -71,6 +75,17 @@ node apps/cli/dist/cli.js shield --cwd /path/to/your/app
 
 No account, no API key, and no network are required for any of the above —
 deterministic analysis works fully offline.
+
+## GitHub Pages
+
+Run `npm run build:pages` to generate the static dashboard in `apps/web/dist/pages/`.
+Serve that folder over HTTP for a local preview. Run `npm run test:pages` after the build
+to check the dashboard in Chrome under the repository path.
+
+The CI workflow publishes this folder after verification on `main`. Set the Pages
+source to **GitHub Actions** in the repository settings. The demo reads three files
+from `examples/demo-app`. Prompt history and project memory use session storage
+and clear when you close the tab. Theme preferences persist across visits.
 
 ## Web dashboard
 

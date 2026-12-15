@@ -1,6 +1,6 @@
 {
   "name": "vibekit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "VibeKit — the AI-powered quality platform for vibe coding",
   "type": "module",
@@ -20,7 +20,9 @@
     "cli": "node apps/cli/dist/cli.js",
     "web": "node apps/web/dist/server.js",
     "test:browser": "node --test apps/web/browser.test.mjs && node --test apps/cli/integrations.test.mjs",
-    "verify": "npm run build && npm run typecheck && npm run lint && npm test && npm run test:browser"
+    "build:pages": "npm run build && node apps/web/build-pages.mjs",
+    "test:pages": "node apps/web/build-pages.mjs && node --test apps/web/pages.test.mjs",
+    "verify": "npm run build && npm run typecheck && npm run lint && npm test && npm run test:browser && npm run test:pages"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

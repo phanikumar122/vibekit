@@ -2,7 +2,7 @@
   "name": "vibekit-local",
   "displayName": "VibeKit",
   "publisher": "vibekit",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Use VibeKit from your active workspace.",
   "engines": {
     "vscode": "^1.85.0"

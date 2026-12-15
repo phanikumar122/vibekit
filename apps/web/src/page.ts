@@ -1,6 +1,6 @@
-export function renderPage() {
+export function renderPage(hosted = false) {
   return `<!doctype html>
-<html lang="en">
+<html lang="en"${hosted ? ' data-pages' : ''}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -37,7 +37,7 @@ export function renderPage() {
   </nav>
   <div class="sidebar-foot">
     <button id="help">Keyboard shortcuts</button>
-    <div class="server"><span><i></i>Local server</span><code>v0.4.0</code></div>
+    <div class="server"><span><i></i>${hosted ? 'Browser demo' : 'Local server'}</span><code>v0.5.0</code></div>
   </div>
 </aside>
 <div id="workspace">
@@ -50,7 +50,8 @@ export function renderPage() {
       <button id="theme" class="square" aria-label="Switch theme"></button>
     </div>
   </header>
-  <main id="content" tabindex="-1"><p role="status">Reading project…</p></main>
+  ${hosted ? '<div class="demo-note between wrap"><span>Sample project · Changes stay in this tab</span><a class="action" href="https://github.com/phanikumar122/vibekit#quick-start">Run locally ↗</a></div>' : ''}
+  <main id="content"  tabindex="-1"><p role="status">Reading project…</p></main>
 </div>
 <dialog id="modal" aria-labelledby="dialog-title"></dialog>
 <div id="toast" role="status"></div>

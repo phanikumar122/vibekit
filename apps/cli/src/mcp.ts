@@ -5,7 +5,7 @@ import { resume, review, buildContext, latestReport } from '@vibekit/workspace';
 import { summarizeReport } from '@vibekit/vibeshield';
 
 export async function startMcp(root: string) {
-  const server = new McpServer({ name: 'vibekit', version: '0.4.0' });
+  const server = new McpServer({ name: 'vibekit', version: '0.5.0' });
   const annotations = { readOnlyHint: true, openWorldHint: false };
   const reply = (text: string) => ({ content: [{ type: 'text' as const, text }] });
   server.registerTool(

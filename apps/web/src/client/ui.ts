@@ -56,8 +56,10 @@ export function el<T extends HTMLElement = HTMLElement>(id: string) {
 export function input(id: string) {
   return el<HTMLInputElement>(id);
 }
+export const hosted = document.documentElement.hasAttribute('data-pages');
 export const projectId = new URLSearchParams(location.search).get('project') ?? '0';
 export async function api<T>(path: string, body?: unknown): Promise<T> {
+  if (hosted) return (await import('./pages.js')).sampleApi(path, body) as Promise<T>;
   const req = await fetch(
     '/api/' + path + (path.includes('?') ? '&' : '?') + 'project=' + encodeURIComponent(projectId),
     body === undefined

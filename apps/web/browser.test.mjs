@@ -51,7 +51,20 @@ test('dashboard workflows on desktop and mobile', { timeout: 60000 }, async (t) 
   await page.goto('http://127.0.0.1:' + server.address().port);
   await page.click('#scan');
   await page.locator('#toast').getByText('Project refreshed').waitFor();
-  await page.click('.metric:first-child');
+  await page.locator('[data-layer="1"] text').hover();
+  assert.equal(
+    await page
+      .locator('.metric.highlight')
+      .textContent()
+      .then((s) => s.includes('Technologies')),
+    true,
+  );
+  await page.click('[data-layer="1"] text');
+  assert.equal(await page.innerText('#dialog-title'), 'Technologies');
+  await page.keyboard.press('Escape');
+  await page.locator('.metric:first-child').focus();
+  await page.waitForSelector('[data-layer="0"].highlight');
+  await page.keyboard.press('Enter');
   await page.fill('#filter', 'theme');
   assert.equal(await page.locator('#results .line').count(), 1);
   await page.keyboard.press('Escape');
@@ -102,7 +115,10 @@ test('dashboard workflows on desktop and mobile', { timeout: 60000 }, async (t) 
   await go('overview');
   await page.waitForSelector('.metrics');
   await checkWidth();
-  await go('shield');
+  await page.click('[data-layer="2"] text');
+  assert.equal(await page.innerText('#dialog-title'), 'Design tokens');
+  await page.keyboard.press('Escape');
+  await page.click('[data-layer="3"] text');
   await page.click('#run-result a');
   await page.click('#detail details:first-of-type summary');
   assert.match(await page.locator('#detail pre').innerText(), /12345/);

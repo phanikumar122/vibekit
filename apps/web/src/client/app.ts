@@ -1,5 +1,5 @@
 import { daily, context, fix } from './daily.js';
-import { api, dialog, el, esc, icon, input, showDialog, warning } from './ui.js';
+import { hosted, heading, api, dialog, el, esc, icon, input, showDialog, warning } from './ui.js';
 import { overview } from './overview.js';
 import { promptPage } from './prompt.js';
 import { design } from './design.js';
@@ -22,9 +22,23 @@ const pages = {
   design,
   shield,
 };
+const localFeatures: Record<string, string> = {
+  shield: 'Run the checks defined in your project and inspect the output.',
+  reports: 'Browse reports saved by VibeShield in your project folder.',
+  changes: 'Review modified files and draft release notes from your Git working tree.',
+  checkpoints: 'Save snapshots of your source files and restore individual edits.',
+  playground: 'Discover local routes and send requests to a development server.',
+};
 const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
 const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
 links.forEach((link) => link.insertAdjacentHTML('afterbegin', icon(link.hash.slice(1), 19)));
+if (hosted)
+  for (const link of links) {
+    if (Object.hasOwn(localFeatures, link.hash.slice(1))) {
+      link.classList.add('local-only');
+      link.setAttribute('aria-description', 'Requires the local dashboard');
+    }
+  }
 el('divider').innerHTML = icon('right', 14);
 el('toggle').innerHTML = icon('panel', 19);
 el('jump').innerHTML =
@@ -156,6 +170,7 @@ api<{ active: number; projects: { id: number; name: string; root: string }[] }>(
     const selected = projects[active]!;
     project.innerHTML =
       icon('folder', 17) + '<span>' + esc(selected.name) + '</span>' + icon('down', 15);
+    project.setAttribute('aria-label', 'Switch project, current project ' + selected.name);
     project.title = selected.root;
     project.onclick = () =>
       showDialog(
@@ -171,7 +186,9 @@ api<{ active: number; projects: { id: number; name: string; root: string }[] }>(
               '</a>',
           )
           .join('') +
-          '<p class="small">Set VIBEKIT_PROJECTS before starting the server to add more folders.</p>',
+          (hosted
+            ? '<p class="small">Run the local dashboard to open your own project.</p>'
+            : '<p class="small">Set VIBEKIT_PROJECTS before starting the server to add more folders.</p>'),
       );
   })
   .catch(() => (project.textContent = 'Disconnected'));
@@ -198,6 +215,26 @@ async function navigate() {
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
   try {
+    if (hosted && Object.hasOwn(localFeatures, key)) {
+      const title = el('view').textContent!;
+      const checks =
+        key === 'shield'
+          ? (await api<{ context: { testCommands: string[] } }>('project')).context.testCommands
+          : [];
+      main.innerHTML =
+        heading(title, localFeatures[key]!) +
+        `<section class="panel editor">
+ <h2>${icon(key)}Available in the local dashboard</h2>
+ <p>The web demo keeps your computer private. Run VibeKit locally to use ${esc(title)} with your own project.</p>
+ ${checks.length ? '<div><h3>Sample project scripts</h3><pre>' + esc(checks.join('\n')) + '</pre></div>' : ''}
+ <div><h3>Get started</h3><pre>git clone https://github.com/phanikumar122/vibekit.git
+cd vibekit
+npm ci
+npm run build
+npm run web -- --cwd /path/to/project</pre></div>
+ <div class="flex wrap"><a class="button primary" href="https://github.com/phanikumar122/vibekit#quick-start">Setup guide ${icon('open')}</a><a class="button" href="#overview">Back to demo</a></div></section>`;
+      return;
+    }
     await pages[key](main);
   } catch (e) {
     if (!main.isConnected) return;
